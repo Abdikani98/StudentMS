@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{/fragments/head :: head}"></head>
+<body>
+
+<header th:replace="~{/fragments/navbar :: header}"></header>
+
+<div class="main-wrapper">
+    <div class="container">
+
+        <!-- Success message -->
+        <div th:if="${message}" class="alert-success-custom mb-4">
+            <i class="ti ti-circle-check"></i>
+            <span th:utext="${message}"></span>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="label">Total Students</div>
+                        <div class="value" th:text="${students != null ? students.size() : 0}">0</div>
+                    </div>
+                    <div class="icon-wrap icon-purple"><i class="ti ti-users"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="label">Active</div>
+                        <div class="value" th:text="${students != null ? students.size() : 0}">0</div>
+                    </div>
+                    <div class="icon-wrap icon-teal"><i class="ti ti-circle-check"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="label">Registered</div>
+                        <div class="value">2026</div>
+                    </div>
+                    <div class="icon-wrap icon-amber"><i class="ti ti-calendar"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="page-card">
+            <div class="page-card-header">
+                <h5><i class="ti ti-users"></i> Student Directory</h5>
+                <a th:href="@{/student/form}" class="btn-primary-custom">
+                    <i class="ti ti-plus"></i> Register new Student
+                </a>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="table-toolbar">
+                <div class="search-wrap">
+                    <i class="ti ti-search"></i>
+                    <input type="text" class="search-input" id="searchInput"
+                           placeholder="Search students..." oninput="filterTable()">
+                </div>
+                <span style="font-size:0.8rem;color:#8b95b5;">
+                    <span th:text="${students != null ? students.size() : 0}">0</span> students found
+                </span>
+            </div>
+
+            <!-- Table -->
+            <div th:if="${students != null and not #lists.isEmpty(students)}">
+                <table class="student-table" id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>City</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="student : ${students}">
+                            <td><span class="badge-id" th:text="'#' + ${student.id}"></span></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="avatar"
+                                          th:text="${#strings.toUpperCase(#strings.substring(student.name, 0, #strings.length(student.name) > 1 ? 2 : 1))}">AB</span>
+                                    <span style="font-weight:600;color:#1a1f36;" th:text="${student.name}"></span>
+                                </div>
+                            </td>
+                            <td style="color:#8b95b5;" th:text="${student.email}"></td>
+                            <td style="color:#8b95b5;" th:text="${student.address != null ? student.address.city : '—'}"></td>
+                            <td style="text-align:right;">
+                                <a th:href="@{/student/edit/{id}(id=${student.id})}"
+                                   class="action-btn btn-edit me-1" title="Edit">
+                                    <i class="ti ti-edit"></i>
+                                </a>
+                                <form th:action="@{/student/delete/{id}(id=${student.id})}"
+                                      th:method="post" style="display:inline;"
+                                      onsubmit="return confirm('Delete this student?')">
+                                    <button type="submit" class="action-btn btn-delete" title="Delete">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty state -->
+            <div th:if="${students == null or #lists.isEmpty(students)}" class="empty-state">
+                <i class="ti ti-user-off"></i>
+                <p style="font-weight:600;color:#2d3355;margin-top:0.5rem;">No students yet</p>
+                <p style="font-size:0.85rem;">Start by registering your first student.</p>
+                <a th:href="@{/student/form}" class="btn-primary-custom" style="margin-top:0.5rem;display:inline-flex;">
+                    <i class="ti ti-plus"></i> Register Student
+                </a>
+            </div>
+
+            <!-- Pagination row -->
+            <div style="padding:0.85rem 1.25rem;border-top:1px solid #f0f4f8;display:flex;align-items:center;justify-content:space-between;font-size:0.8rem;color:#8b95b5;">
+                <span>Page 1 of 1</span>
+                <div>
+                    <button style="border:1px solid #e2e8f0;border-radius:6px;padding:3px 10px;background:none;color:#2d3355;margin-left:4px;">‹</button>
+                    <button style="border:1px solid #7c6cf0;border-radius:6px;padding:3px 10px;background:#7c6cf0;color:#fff;margin-left:4px;">1</button>
+                    <button style="border:1px solid #e2e8f0;border-radius:6px;padding:3px 10px;background:none;color:#2d3355;margin-left:4px;">›</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{/fragments/footer :: footer}"></footer>
+
+<script>
+function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#studentTable tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>

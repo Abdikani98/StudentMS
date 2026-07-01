@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{/fragments/head :: head}"></head>
+<body>
+
+<header th:replace="~{/fragments/navbar :: header}"></header>
+
+<div class="main-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+
+                <!-- Back link -->
+                <a th:href="@{/}" class="btn-back mb-3">
+                    <i class="ti ti-arrow-left"></i> Back to Students
+                </a>
+
+                <div class="page-card">
+                    <div class="page-card-header">
+                        <h5><i class="ti ti-edit"></i> Update Student Details</h5>
+                        <span style="background:#2d3355;color:#c0c6d9;font-size:0.75rem;padding:3px 10px;border-radius:6px;"
+                              th:text="'ID: #' + ${student.id}">ID: #1</span>
+                    </div>
+                    <div class="page-card-body">
+
+                        <form th:method="post" th:object="${student}"
+                              th:action="@{/student/update/{id}(id=${student.id})}">
+
+                            <!-- Personal Info -->
+                            <div class="form-section-title"><i class="ti ti-id-badge" style="margin-right:6px;font-size:0.85rem;"></i>Personal Information</div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <label class="form-label-custom">Student Name</label>
+                                    <input type="text" class="form-input-custom" id="name"
+                                           th:field="*{name}" placeholder="Mohamed Abdullahi">
+                                    <div th:if="${#fields.hasErrors('name')}" class="form-error">
+                                        <i class="ti ti-alert-circle" style="font-size:0.9rem;"></i>
+                                        <span th:errors="*{name}"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label-custom">Student Email</label>
+                                    <input type="email" class="form-input-custom" id="email"
+                                           th:field="*{email}" placeholder="m@just.edu.so">
+                                    <div th:if="${#fields.hasErrors('email')}" class="form-error">
+                                        <i class="ti ti-alert-circle" style="font-size:0.9rem;"></i>
+                                        <span th:errors="*{email}"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label-custom">Course</label>
+                                    <input type="text" class="form-input-custom" id="course"
+                                           th:field="*{courses}" placeholder="e.g. Java, Spring Boot">
+                                    <div th:if="${#fields.hasErrors('courses')}" class="form-error">
+                                        <i class="ti ti-alert-circle" style="font-size:0.9rem;"></i>
+                                        <span th:errors="*{courses}"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="form-section-title"><i class="ti ti-map-pin" style="margin-right:6px;font-size:0.85rem;"></i>Address</div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">City</label>
+                                    <input type="text" class="form-input-custom" id="city"
+                                           th:field="*{address.city}" placeholder="Mogadishu">
+                                    <div th:if="${#fields.hasErrors('address.city')}" class="form-error">
+                                        <i class="ti ti-alert-circle" style="font-size:0.9rem;"></i>
+                                        <span th:errors="*{address.city}"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">Street</label>
+                                    <input type="text" class="form-input-custom" id="street"
+                                           th:field="*{address.street}" placeholder="Jidka Warshadaha">
+                                    <div th:if="${#fields.hasErrors('address.street')}" class="form-error">
+                                        <i class="ti ti-alert-circle" style="font-size:0.9rem;"></i>
+                                        <span th:errors="*{address.street}"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn-submit">
+                                    <i class="ti ti-device-floppy"></i> Save Changes
+                                </button>
+                                <a th:href="@{/}" class="btn-back">Cancel</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{/fragments/footer :: footer}"></footer>
+</body>
+</html>
